@@ -1,95 +1,60 @@
-Dataset Introduction
-The ML Coursework Dataset was created for the 2024 Machine Learning module assessment. It is made up of data extracted from the FAOSTAT database (https://www.fao.org/faostat/en/#home), which gives open access to food and agricultural data for over 245 countries and covers years from mid 1990s to present day. 
+# Food Export Classification with a Multilayer Perceptron
 
-Dataset Content
-The ML Coursework Dataset contains 13 csv files, each covering a category of variables relevant to food and agriculture. See below for the 13 categories covered (with the corresponding FAOSTAT source for each category).
-1.	Consumer prices indicators (https://www.fao.org/faostat/en/#data/CP)
-2.	Crops production indicators (https://www.fao.org/faostat/en/#data/QCL)
-3.	Emissions (https://www.fao.org/faostat/en/#data/GCE & https://www.fao.org/faostat/en/#data/GV)
-4.	Employment (https://www.fao.org/faostat/en/#data/OEA) 
-5.	Exchange rate (https://www.fao.org/faostat/en/#data/PE)
-6.	Fertilizers use (https://www.fao.org/faostat/en/#data/RFB)
-7.	Food balances indicators (https://www.fao.org/faostat/en/#data/FBS)
-8.	Food security indicators (https://www.fao.org/faostat/en/#data/FS)
-9.	Food trade indicators (https://www.fao.org/faostat/en/#data/TCL)
-10.	Foreign direct investment (https://www.fao.org/faostat/en/#data/FDI)
-11.	Land temperature change (https://www.fao.org/faostat/en/#data/ET)
-12.	Land use (https://www.fao.org/faostat/en/#data/RL)
-13.	Pesticides use (https://www.fao.org/faostat/en/#data/RP)
+Predict whether a food product's export value in a given country will meet a threshold three years later. This 2024 machine learning coursework project uses FAOSTAT data and compares a TensorFlow multilayer perceptron (MLP) with several baseline classifiers.
 
-See https://www.fao.org/faostat/en/#definitions for details about the headers in the data files (Note - ‘Area’ in the headers refers to ‘Country’ in this FAOSTAT glossary). Note that the data files do not have the same number of rows and columns due to differences in the year period and the number of variables (and number of variable sub-categories) covered. However, year and country variables are common to all files. The table below provides a summary of the variables included in each file.
+[Open the notebook](Draft.ipynb) · [Run locally](#run-locally) · [Explore the dataset](#dataset) · [Coursework documentation](README.docx)
 
+## From data to predictions
 
+```mermaid
+flowchart LR
+    A["FAOSTAT CSVs"] --> B["Clean and join data"]
+    B --> C["Select features and balance classes"]
+    C --> D["Train and evaluate classifiers"]
+    D --> E["Export predictions"]
+```
 
-Data file/category	Summary of variables (variable units are indicated in the file, where applicable)
-Consumer price indicators	•	Consumer price, food index
-•	Country
-•	Food price inflation
-•	Month
-•	Year
-Crops production indicators	•	Country
-•	Year
-•	Yield for different crop products
-Emissions	•	Country
-•	Crops CH4 emissions
-•	Crops N2O emissions
-•	Drained soil CO2 emissions
-•	Drained soil N2O emissions
-•	Year
-Employment	•	Country
-•	Employment (male and female total) in agriculture, forestry, and fishing
-•	Mean weekly hours worked per person (no distinction between male and female) in agriculture, forestry, and fishing
-•	Year
-Exchange rate	•	Country
-•	Currency
-•	Local currency units per USD
-•	Months
-•	Year
-Fertilizers use	•	Agricultural use of different categories of fertilizers
-•	Country
-•	Year
-Food balances	•	Country
-•	Export quantity for different crop and livestock products
-•	Food uses for different crop and livestock products
-•	Import quantity for different crop and livestock products
-•	Losses for crop and livestock products
-•	Other uses for crop and livestock products
-•	Year
-Food security	•	Cereal import dependency ratio
-•	Country
-•	Dietary energy supply adequacy
-•	Per capita food production variability
-•	Per capita food supply variability
-•	Percentage of arable land equipped for irrigation
-•	Political stability and absence of violence/terrorism index
-•	Prevalence of anaemia in women of reproductive age
-•	Prevalence of low birthweight
-•	Protein energy supply
-•	Value of food imports in total merchandise exports
-•	Year
-Food trade	•	Country
-•	Export value
-•	Import value
-•	Year
-Foreign direct investment (FDI)	•	Country
-•	FDI inflows to agriculture, forestry, and fishing
-•	FDI inflows to food, beverages, and tobacco
-•	FDI outflows to agriculture, forestry, and fishing
-•	FDI outflows to food, beverages, and tobacco
-•	Total FDI inflows
-•	Total FDI outflows
-•	Year
-Land temperature change	•	Country
-•	Months
-•	Temperature change
-•	Standard deviation
-•	Year
-Land use	•	Area for different categories of land use
-•	Country
-•	Year
-Pesticides use	•	Agricultural use for each of fungicides (and bactericides), herbicides, insecticides, pesticides, rodenticides
-•	Country
-•	Use per area of cropland for each of fungicides (and bactericides), herbicides, insecticides, pesticides, rodenticides
-•	Use per value of agricultural production for each of fungicides (and bactericides), herbicides, insecticides, pesticides, rodenticides
-•	Year
+The notebook builds a binary target from the export value three years ahead. It uses Extra Trees for feature selection, compares logistic regression, random forest, gradient boosting, and XGBoost, and trains a Keras MLP with early stopping.
 
+The notebook displays learning curves and a confusion matrix. It also writes `classification_results.csv` with row IDs, true labels, and predicted classes.
+
+## Run locally
+
+Use Python 3.12 and run these commands from the repository root. The dataset is bundled in the project archive.
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install \
+  numpy==1.26.4 pandas==2.2.3 scipy==1.13.1 matplotlib==3.9.4 \
+  seaborn==0.13.2 statsmodels==0.14.4 scikit-learn==1.5.2 \
+  xgboost==2.0.3 tensorflow-cpu==2.18.1 imbalanced-learn==0.12.4 \
+  category-encoders==2.6.4 notebook==7.3.3
+python -m ipykernel install --prefix "$VIRTUAL_ENV" --name perceptron --display-name "Python (Perceptron)"
+unzip -n "Machine Learning.zip" 'Machine Learning/*.csv'
+cp -n Draft.ipynb "Machine Learning/Draft.ipynb"
+cd "Machine Learning"
+PIP_NO_INDEX=1 jupyter notebook Draft.ipynb
+```
+
+Select **Python (Perceptron)** and run the notebook from top to bottom. Keep the notebook beside the extracted CSVs so its relative paths resolve. `PIP_NO_INDEX=1` keeps the notebook's inline package commands on the installed versions.
+
+## Dataset
+
+The coursework dataset covers 13 categories from [FAOSTAT](https://www.fao.org/faostat/en/#home), whose database provides food and agriculture statistics for over 245 countries. Each category includes country (`Area`) and year (`Year`). Coverage, variables, and units vary by file. [FAOSTAT glossary](https://www.fao.org/faostat/en/#definitions)
+
+| Category | Variables |
+| --- | --- |
+| [Consumer prices](https://www.fao.org/faostat/en/#data/CP) | Food price index, food inflation, and month |
+| [Crop production](https://www.fao.org/faostat/en/#data/QCL) | Yield by crop |
+| [Emissions](https://www.fao.org/faostat/en/#data/GCE) | Crop methane and nitrous oxide, and drained-soil carbon dioxide and nitrous oxide. [Additional emissions data](https://www.fao.org/faostat/en/#data/GV) |
+| [Employment](https://www.fao.org/faostat/en/#data/OEA) | Total employment and mean weekly hours in agriculture, forestry, and fishing |
+| [Exchange rates](https://www.fao.org/faostat/en/#data/PE) | Currency, local currency units per US dollar, and month |
+| [Fertilizer use](https://www.fao.org/faostat/en/#data/RFB) | Agricultural use by fertilizer category |
+| [Food balances](https://www.fao.org/faostat/en/#data/FBS) | Import and export quantities, food use, losses, and other uses by crop and livestock product |
+| [Food security](https://www.fao.org/faostat/en/#data/FS) | Cereal import dependency, dietary energy adequacy, per-capita food production and supply variability, irrigation, political stability, anaemia, low birthweight, protein supply, and food imports as a share of merchandise exports |
+| [Food trade](https://www.fao.org/faostat/en/#data/TCL) | Import and export values |
+| [Foreign direct investment](https://www.fao.org/faostat/en/#data/FDI) | Total FDI inflows and outflows, plus sector-level flows for agriculture, forestry, fishing, food, beverages, and tobacco |
+| [Land temperature](https://www.fao.org/faostat/en/#data/ET) | Temperature change, standard deviation, and month |
+| [Land use](https://www.fao.org/faostat/en/#data/RL) | Area by land-use category |
+| [Pesticide use](https://www.fao.org/faostat/en/#data/RP) | Agricultural use and use per cropland area or production value by pesticide category |
