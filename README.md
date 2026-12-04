@@ -1,9 +1,10 @@
 # Food Export Classification with a Multilayer Perceptron
 
 <picture>
-  <source media="(prefers-reduced-motion: no-preference)" srcset="assets/food-export-3d-motion.webp">
+  <source media="(prefers-reduced-motion: no-preference)" srcset="assets/food-export-ship-motion.webp">
   <img src="assets/food-export-3d.webp" alt="3D fields and an export port beneath a neural network">
 </picture>
+[View the animated cargo ship](assets/food-export-ship-motion.webp?raw=true)
 
 Predict whether a food product's export value in a given country will meet a threshold three years later. This 2024 machine learning coursework project uses FAOSTAT data and compares a TensorFlow multilayer perceptron (MLP) with several baseline classifiers.
 
